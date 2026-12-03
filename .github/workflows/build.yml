@@ -122,37 +122,4 @@ jobs:
             '' \
             "Build $VERSION - ${SHA::7} - $(git -C YouMod log -1 --pretty=%s)")
           gh release edit nightly --repo "$REPO" --prerelease=false --notes "$NOTES"
-
-      - name: Build APT repo
-        run: |
-          mkdir -p site/debs && cp ./*.deb site/debs/
-          curl -fsSL "https://github.com/Tonwalter888/YouMod/blob/main/Icon.png?raw=true" -o site/CydiaIcon.png
-          echo '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Add to Sileo</title><script>location.href="sileo://source/https://tonwalter888.github.io/youmod-repo/"</script><a href="sileo://source/https://tonwalter888.github.io/youmod-repo/">Add to Sileo</a>' > site/sileo.html
-          echo '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Add to Zebra</title><script>location.href="zbra://sources/add/https://tonwalter888.github.io/youmod-repo/"</script><a href="zbra://sources/add/https://tonwalter888.github.io/youmod-repo/">Add to Zebra</a>' > site/zebra.html
-          echo '<a href="https://github.com/Tonwalter888/YouMod">GitHub repo</a> - <a href=sileo.html>Add to Sileo</a> - <a href=zebra.html>Add to Zebra</a>' > site/index.html
-          cd site
-          dpkg-scanpackages -m debs > Packages
-          gzip -k Packages
-          bzip2 -k Packages
-          printf '%s\n' \
-            'Origin: YouMod' \
-            'Label: YouMod' \
-            'Suite: stable' \
-            "Version: $VERSION" \
-            'Codename: ios' \
-            'Architectures: iphoneos-arm iphoneos-arm64 iphoneos-arm64e' \
-            'Components: main' \
-            "Description: Automated repository for YouMod's latest builds" > Release
-          cat Packages Release
-          ls -R .
-
-      - name: Publish APT repo to Pages
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          personal_token: ${{ secrets.PAGES_TOKEN }}
-          external_repository: Tonwalter888/youmod-repo
-          publish_branch: main
-          publish_dir: site
-          force_orphan: true
-          user_name: github-actions[bot]
-          user_email: 41898282+github-actions[bot]@users.noreply.github.com
+          
